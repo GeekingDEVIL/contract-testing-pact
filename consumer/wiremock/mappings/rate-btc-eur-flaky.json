@@ -1,0 +1,51 @@
+{
+  "mappings": [
+    {
+      "scenarioName": "btc-vendor-blip",
+      "requiredScenarioState": "Started",
+      "newScenarioState": "recovered",
+      "request": {
+        "method": "GET",
+        "urlPath": "/v1/rates",
+        "queryParameters": {
+          "base": {
+            "equalTo": "BTC"
+          }
+        }
+      },
+      "response": {
+        "status": 503,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "error": "upstream unavailable"
+        }
+      }
+    },
+    {
+      "scenarioName": "btc-vendor-blip",
+      "requiredScenarioState": "recovered",
+      "request": {
+        "method": "GET",
+        "urlPath": "/v1/rates",
+        "queryParameters": {
+          "base": {
+            "equalTo": "BTC"
+          }
+        }
+      },
+      "response": {
+        "status": 200,
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "jsonBody": {
+          "base": "BTC",
+          "quote": "EUR",
+          "rate": 61250.5
+        }
+      }
+    }
+  ]
+}

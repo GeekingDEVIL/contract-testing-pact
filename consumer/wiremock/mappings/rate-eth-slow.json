@@ -1,0 +1,9 @@
+{
+  "request": { "method": "GET", "urlPath": "/v1/rates", "queryParameters": { "base": { "equalTo": "ETH" } } },
+  "response": {
+    "status": 200,
+    "fixedDelayMilliseconds": 3000,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "base": "ETH", "quote": "EUR", "rate": "2950.10" }
+  }
+}

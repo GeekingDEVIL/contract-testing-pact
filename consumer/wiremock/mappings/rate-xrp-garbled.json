@@ -1,0 +1,8 @@
+{
+  "request": { "method": "GET", "urlPath": "/v1/rates", "queryParameters": { "base": { "equalTo": "XRP" } } },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": "{\"rate\": \"n/a\"}"
+  }
+}
