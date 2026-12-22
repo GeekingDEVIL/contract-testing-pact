@@ -38,23 +38,31 @@ def build_verifier(base_url: str, states: ProviderStates, pact_dir: Path | None)
 
     broker_url = os.environ.get("PACT_BROKER_BASE_URL")
     if broker_url:
-        selector = verifier.broker_source(
-            broker_url,
-            username=os.environ.get("PACT_BROKER_USERNAME"),
-            password=os.environ.get("PACT_BROKER_PASSWORD"),
-            token=os.environ.get("PACT_BROKER_TOKEN"),
-            selector=True,
+        token = os.environ.get("PACT_BROKER_TOKEN")
+        if token:
+            selector = verifier.broker_source(broker_url, token=token, selector=True)
+        else:
+            selector = verifier.broker_source(
+                broker_url,
+                username=os.environ.get("PACT_BROKER_USERNAME"),
+                password=os.environ.get("PACT_BROKER_PASSWORD"),
+                selector=True,
+            )
+        # Verify what matters for a release: each consumer's main line, whatever is deployed, and this branch.
+        branch = os.environ.get("PROVIDER_BRANCH") or os.environ.get("GITHUB_REF_NAME") or "local"
+        (
+            selector.consumer_version(main_branch=True)
+            .consumer_version(deployed_or_released=True)
+            .consumer_version(matching_branch=True)
+            .provider_branch(branch)
+            .include_pending()
+            .include_wip_since("2026-01-01")
+            .build()
         )
-        # Verify what matters for a release: the consumers' main line, anything deployed, and this branch.
-        selector.consumer_versions(
-            {"mainBranch": True},
-            {"deployedOrReleased": True},
-            {"matchingBranch": True},
-        ).include_pending().include_wip_since("2026-01-01").build()
         if os.environ.get("PACT_PUBLISH_VERIFICATION_RESULTS", "").lower() == "true":
             verifier.set_publish_options(
                 version=os.environ.get("PROVIDER_VERSION") or os.environ.get("GITHUB_SHA") or "local",
-                branch=os.environ.get("PROVIDER_BRANCH") or os.environ.get("GITHUB_REF_NAME") or "local",
+                branch=branch,
             )
     else:
         pact_dir = pact_dir or DEFAULT_PACT_DIR
