@@ -1,0 +1,31 @@
+{
+  "name": "merchant-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Consumer of the payments sandbox API: a typed client, its Pact contract, and WireMock stubs for the FX vendor it also depends on.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:pact": "vitest run test/pact",
+    "test:wiremock": "vitest run test/wiremock",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.2",
+    "@pact-foundation/pact": "17.1.6",
+    "@types/node": "^22.19.3",
+    "eslint": "^9.39.2",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.50.0",
+    "vitest": "^3.2.4",
+    "wiremock": "3.13.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

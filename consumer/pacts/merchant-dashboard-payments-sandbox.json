@@ -1,0 +1,965 @@
+{
+  "consumer": {
+    "name": "merchant-dashboard"
+  },
+  "interactions": [
+    {
+      "description": "a repeat of a payout request with the same Idempotency-Key",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a payout was already created with Idempotency-Key idem-contract-replay"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "amount": "25.00",
+            "destination": {
+              "address": "TContractDashboardPayout1111111111",
+              "network": "TRC20",
+              "type": "crypto"
+            },
+            "reference": "dashboard-contract",
+            "wallet_id": "wal_c0ntract0000000000usdt"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Accept": [
+            "application/json"
+          ],
+          "Content-Type": [
+            "application/json"
+          ],
+          "Idempotency-Key": [
+            "idem-contract-replay"
+          ],
+          "X-API-Key": [
+            "sk_test_contract_dashboard"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/payouts"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "data": {
+              "amount": "25",
+              "created_at": "2026-12-22T10:15:30.123456",
+              "currency": "USDT",
+              "destination_type": "crypto",
+              "fee": "0.125",
+              "id": "po_c0ntract00000000created01",
+              "reference": "dashboard-contract",
+              "status": "processing",
+              "wallet_id": "wal_c0ntract0000000000usdt"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ],
+          "Idempotent-Replayed": [
+            "true"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.data.amount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^-?\\d+(\\.\\d{1,8})?$"
+                }
+              ]
+            },
+            "$.data.created_at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})?$"
+                }
+              ]
+            },
+            "$.data.fee": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^-?\\d+(\\.\\d{1,8})?$"
+                }
+              ]
+            },
+            "$.data.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^po_[0-9a-z]+$"
+                }
+              ]
+            },
+            "$.data.reference": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for a processing payout",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a processing payout po_c0ntract000000processing exists on the merchant's wallet"
+        }
+      ],
+      "request": {
+        "headers": {
+          "Accept": [
+            "application/json"
+          ],
+          "X-API-Key": [
+            "sk_test_contract_dashboard"
+          ]
+        },
+        "method": "GET",
+        "path": "/v1/payouts/po_c0ntract000000processing"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "data": {
+              "amount": "25",
+              "completed_at": null,
+              "created_at": "2026-12-22T10:15:30.123456",
+              "currency": "USDT",
+              "destination_type": "crypto",
+              "fee": "0.125",
+              "id": "po_c0ntract000000processing",
+              "reference": "dashboard-contract",
+              "status": "processing",
+              "tx_hash": null,
+              "wallet_id": "wal_c0ntract0000000000usdt"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.data.amount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^-?\\d+(\\.\\d{1,8})?$"
+                }
+              ]
+            },
+            "$.data.completed_at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "null"
+                }
+              ]
+            },
+            "$.data.created_at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})?$"
+                }
+              ]
+            },
+            "$.data.fee": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^-?\\d+(\\.\\d{1,8})?$"
+                }
+              ]
+            },
+            "$.data.reference": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.data.tx_hash": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "null"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for a wallet that does not exist",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "no wallet with id wal_c0ntract00000000missing exists"
+        }
+      ],
+      "request": {
+        "headers": {
+          "Accept": [
+            "application/json"
+          ],
+          "X-API-Key": [
+            "sk_test_contract_dashboard"
+          ]
+        },
+        "method": "GET",
+        "path": "/v1/wallets/wal_c0ntract00000000missing"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "error": {
+              "code": "not_found",
+              "message": "human readable",
+              "request_id": "req_0123456789abcdef"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.error.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.error.request_id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^req_[0-9a-f]+$"
+                }
+              ]
+            }
+          }
+        },
+        "status": 404
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for the current merchant",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a merchant exists with the contract API key"
+        }
+      ],
+      "request": {
+        "headers": {
+          "Accept": [
+            "application/json"
+          ],
+          "X-API-Key": [
+            "sk_test_contract_dashboard"
+          ]
+        },
+        "method": "GET",
+        "path": "/v1/me"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "data": {
+              "created_at": "2026-12-22T10:15:30.123456",
+              "email": "dashboard@example.com",
+              "id": "mch_c0ntract0000000000001",
+              "name": "Contract Dashboard Ltd"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.data.created_at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})?$"
+                }
+              ]
+            },
+            "$.data.email": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^[^@\\s]+@[^@\\s]+$"
+                }
+              ]
+            },
+            "$.data.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^mch_[0-9a-z]+$"
+                }
+              ]
+            },
+            "$.data.name": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for the current merchant without an API key",
+      "pending": false,
+      "request": {
+        "headers": {
+          "Accept": [
+            "application/json"
+          ]
+        },
+        "method": "GET",
+        "path": "/v1/me"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "error": {
+              "code": "unauthorized",
+              "message": "human readable",
+              "request_id": "req_0123456789abcdef"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.error.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.error.request_id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^req_[0-9a-f]+$"
+                }
+              ]
+            }
+          }
+        },
+        "status": 401
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request for the first page of wallets",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the merchant has a USDT wallet wal_c0ntract0000000000usdt with 1000.00 available"
+        }
+      ],
+      "request": {
+        "headers": {
+          "Accept": [
+            "application/json"
+          ],
+          "X-API-Key": [
+            "sk_test_contract_dashboard"
+          ]
+        },
+        "method": "GET",
+        "path": "/v1/wallets",
+        "query": {
+          "limit": [
+            "50"
+          ],
+          "offset": [
+            "0"
+          ]
+        }
+      },
+      "response": {
+        "body": {
+          "content": {
+            "data": [
+              {
+                "available_balance": "1000",
+                "created_at": "2026-12-22T10:15:30.123456",
+                "currency": "USDT",
+                "id": "wal_c0ntract0000000000usdt",
+                "pending_balance": "0"
+              }
+            ],
+            "meta": {
+              "has_more": false,
+              "limit": 50,
+              "offset": 0,
+              "total": 1
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.data": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type",
+                  "min": 1
+                }
+              ]
+            },
+            "$.data[*].available_balance": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^-?\\d+(\\.\\d{1,8})?$"
+                }
+              ]
+            },
+            "$.data[*].created_at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})?$"
+                }
+              ]
+            },
+            "$.data[*].id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^wal_[0-9a-z]+$"
+                }
+              ]
+            },
+            "$.data[*].pending_balance": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^-?\\d+(\\.\\d{1,8})?$"
+                }
+              ]
+            },
+            "$.meta.has_more": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.meta.limit": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.meta.offset": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            },
+            "$.meta.total": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "integer"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request to cancel a processing payout",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "a processing payout po_c0ntract000000processing exists on the merchant's wallet"
+        }
+      ],
+      "request": {
+        "headers": {
+          "Accept": [
+            "application/json"
+          ],
+          "X-API-Key": [
+            "sk_test_contract_dashboard"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/payouts/po_c0ntract000000processing/cancel"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "data": {
+              "amount": "25",
+              "created_at": "2026-12-22T10:15:30.123456",
+              "currency": "USDT",
+              "destination_type": "crypto",
+              "fee": "0.125",
+              "id": "po_c0ntract000000processing",
+              "reference": "dashboard-contract",
+              "status": "cancelled",
+              "wallet_id": "wal_c0ntract0000000000usdt"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.data.amount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^-?\\d+(\\.\\d{1,8})?$"
+                }
+              ]
+            },
+            "$.data.created_at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})?$"
+                }
+              ]
+            },
+            "$.data.fee": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^-?\\d+(\\.\\d{1,8})?$"
+                }
+              ]
+            },
+            "$.data.reference": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 200
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request to create a 25.00 USDT crypto payout",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the merchant has a USDT wallet wal_c0ntract0000000000usdt with 1000.00 available"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "amount": "25.00",
+            "destination": {
+              "address": "TContractDashboardPayout1111111111",
+              "network": "TRC20",
+              "type": "crypto"
+            },
+            "reference": "dashboard-contract",
+            "wallet_id": "wal_c0ntract0000000000usdt"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Accept": [
+            "application/json"
+          ],
+          "Content-Type": [
+            "application/json"
+          ],
+          "Idempotency-Key": [
+            "idem-contract-create"
+          ],
+          "X-API-Key": [
+            "sk_test_contract_dashboard"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/payouts"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "data": {
+              "amount": "25",
+              "created_at": "2026-12-22T10:15:30.123456",
+              "currency": "USDT",
+              "destination_type": "crypto",
+              "fee": "0.125",
+              "id": "po_c0ntract00000000created01",
+              "reference": "dashboard-contract",
+              "status": "processing",
+              "wallet_id": "wal_c0ntract0000000000usdt"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.data.amount": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^-?\\d+(\\.\\d{1,8})?$"
+                }
+              ]
+            },
+            "$.data.created_at": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?(Z|[+-]\\d{2}:\\d{2})?$"
+                }
+              ]
+            },
+            "$.data.fee": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^-?\\d+(\\.\\d{1,8})?$"
+                }
+              ]
+            },
+            "$.data.id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^po_[0-9a-z]+$"
+                }
+              ]
+            },
+            "$.data.reference": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            }
+          }
+        },
+        "status": 201
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request to create a payout larger than the available balance",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the merchant has a USDT wallet wal_c0ntract0000000000usdt with 10.00 available"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "amount": "25.00",
+            "destination": {
+              "address": "TContractDashboardPayout1111111111",
+              "network": "TRC20",
+              "type": "crypto"
+            },
+            "reference": "dashboard-contract",
+            "wallet_id": "wal_c0ntract0000000000usdt"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Accept": [
+            "application/json"
+          ],
+          "Content-Type": [
+            "application/json"
+          ],
+          "Idempotency-Key": [
+            "idem-contract-insufficient"
+          ],
+          "X-API-Key": [
+            "sk_test_contract_dashboard"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/payouts"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "error": {
+              "code": "insufficient_funds",
+              "details": {
+                "available_balance": "10.00",
+                "required": "25.125"
+              },
+              "message": "not enough available balance",
+              "request_id": "req_0123456789abcdef"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.error.details.available_balance": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^-?\\d+(\\.\\d{1,8})?$"
+                }
+              ]
+            },
+            "$.error.details.required": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^-?\\d+(\\.\\d{1,8})?$"
+                }
+              ]
+            },
+            "$.error.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.error.request_id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^req_[0-9a-f]+$"
+                }
+              ]
+            }
+          }
+        },
+        "status": 422
+      },
+      "type": "Synchronous/HTTP"
+    },
+    {
+      "description": "a request to create a payout without an Idempotency-Key",
+      "pending": false,
+      "providerStates": [
+        {
+          "name": "the merchant has a USDT wallet wal_c0ntract0000000000usdt with 1000.00 available"
+        }
+      ],
+      "request": {
+        "body": {
+          "content": {
+            "amount": "25.00",
+            "destination": {
+              "address": "TContractDashboardPayout1111111111",
+              "network": "TRC20",
+              "type": "crypto"
+            },
+            "reference": "dashboard-contract",
+            "wallet_id": "wal_c0ntract0000000000usdt"
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Accept": [
+            "application/json"
+          ],
+          "Content-Type": [
+            "application/json"
+          ],
+          "X-API-Key": [
+            "sk_test_contract_dashboard"
+          ]
+        },
+        "method": "POST",
+        "path": "/v1/payouts"
+      },
+      "response": {
+        "body": {
+          "content": {
+            "error": {
+              "code": "idempotency_key_required",
+              "message": "human readable",
+              "request_id": "req_0123456789abcdef"
+            }
+          },
+          "contentType": "application/json",
+          "encoded": false
+        },
+        "headers": {
+          "Content-Type": [
+            "application/json"
+          ]
+        },
+        "matchingRules": {
+          "body": {
+            "$.error.message": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "type"
+                }
+              ]
+            },
+            "$.error.request_id": {
+              "combine": "AND",
+              "matchers": [
+                {
+                  "match": "regex",
+                  "regex": "^req_[0-9a-f]+$"
+                }
+              ]
+            }
+          }
+        },
+        "status": 400
+      },
+      "type": "Synchronous/HTTP"
+    }
+  ],
+  "metadata": {
+    "pact-js": {
+      "version": "17.1.6"
+    },
+    "pactRust": {
+      "ffi": "0.5.14",
+      "models": "1.3.18"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "payments-sandbox"
+  }
+}
