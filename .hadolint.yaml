@@ -1,0 +1,3 @@
+ignored:
+  - DL3008  # apt packages are pinned by the base image's release, not by version here
+  - DL3013  # the sandbox is an editable install from a commit-pinned checkout

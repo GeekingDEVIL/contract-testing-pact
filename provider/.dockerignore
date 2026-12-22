@@ -1,0 +1,4 @@
+.venv
+.sandbox
+reports
+__pycache__
