@@ -1,0 +1,12 @@
+# Root-level tooling config for scripts/ and tests/. The provider has its own pyproject.
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+extend-exclude = ["provider/.sandbox", "consumer/node_modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
