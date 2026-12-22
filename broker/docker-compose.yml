@@ -1,0 +1,37 @@
+# A Pact Broker for local use and for the CI run: it is the source of truth for "which consumer versions has
+# this provider version been verified against", which is what can-i-deploy answers.
+services:
+  postgres:
+    image: postgres:17.9-alpine
+    environment:
+      POSTGRES_USER: pact
+      POSTGRES_PASSWORD: pact
+      POSTGRES_DB: pact_broker
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pact -d pact_broker"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  pact-broker:
+    image: pactfoundation/pact-broker:3.3.1-pactbroker2.125.0
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "9292:9292"
+    environment:
+      PACT_BROKER_DATABASE_URL: postgres://pact:pact@postgres/pact_broker
+      PACT_BROKER_PORT: "9292"
+      PACT_BROKER_LOG_LEVEL: WARN
+      PACT_BROKER_BASE_URL: http://localhost:9292
+      # Basic auth for writes; reads stay open so the UI is browsable. CI passes the same pair.
+      PACT_BROKER_BASIC_AUTH_USERNAME: pact
+      PACT_BROKER_BASIC_AUTH_PASSWORD: pact
+      PACT_BROKER_ALLOW_PUBLIC_READ: "true"
+      PACT_BROKER_PUBLIC_HEARTBEAT: "true"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9292/diagnostic/status/heartbeat"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
