@@ -1,0 +1,17 @@
+# node
+node_modules/
+consumer/reports/
+consumer/logs/
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+provider/.sandbox/
+provider/reports/
+provider/*.db
+# generated site
+site/
+# pacts are committed on purpose: they are the contract. Broker output is not.
+broker/output/
