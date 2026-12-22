@@ -1,0 +1,37 @@
+[project]
+name = "payments-sandbox-contract-verifier"
+version = "1.0.0"
+description = "Verifies the payments sandbox against the pacts its consumers published, with provider states seeded through the sandbox's own model layer."
+requires-python = ">=3.12"
+dependencies = [
+  "pact-python==4.3.0",
+  "httpx>=0.27",
+  "sqlalchemy>=2.0,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.3",
+  "ruff>=0.8",
+  "mypy>=1.13",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "contract: replays the consumer pact against a running sandbox (needs the sandbox checkout)",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "N"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
+files = ["contract_verifier"]
