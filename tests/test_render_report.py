@@ -17,7 +17,7 @@ def test_renders_every_interaction_with_its_verdict(tmp_path: Path) -> None:
         {"description": i["description"], "result": "OK", "duration": "10ms"}
         for i in json.loads(next(pact_dir.glob("*.json")).read_text())["interactions"]
     ]
-    verification.write_text(json.dumps({"success": True, "provider_ref": "e29765818a25", "interactions": interactions, "output": ["ok"]}))
+    verification.write_text(json.dumps({"success": True, "provider_ref": "cb6c0af7891b", "interactions": interactions, "output": ["ok"]}))
     out = rr.render(pact_dir, verification, ROOT / "consumer" / "wiremock" / "mappings", tmp_path, {"generated": "x", "run": ""})
     assert out.count("passed</span>") == len(interactions)
     assert "Idempotency-Key" in out

@@ -2,7 +2,7 @@
 SHELL := /bin/bash
 PY ?= provider/.venv/bin/python
 PIP ?= provider/.venv/bin/pip
-SANDBOX_REF ?= e29765818a258740a367feba20e1cdbd1b070f25
+SANDBOX_REF ?= cb6c0af7891bccb89b54e33a5543f5ff8625565b
 SANDBOX_REPO ?= https://github.com/GeekingDEVIL/fintech-payments-sandbox
 VERSION ?= $(shell git rev-parse --short=12 HEAD 2>/dev/null || echo local)
 BRANCH ?= $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null || echo local)

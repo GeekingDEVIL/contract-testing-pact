@@ -188,7 +188,7 @@ PACT_BROKER_USERNAME=pact PACT_BROKER_PASSWORD=pact PACT_PUBLISH_VERIFICATION_RE
 
 ## Evidence from a local run
 
-The committed pact replayed against the sandbox at `e29765818a25`:
+The committed pact replayed against the sandbox at `cb6c0af7891b`:
 
 ```text
 Verifying a pact between merchant-dashboard and payments-sandbox

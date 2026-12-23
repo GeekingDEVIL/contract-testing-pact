@@ -13,7 +13,7 @@ from pathlib import Path
 import httpx
 
 SANDBOX_REPO = "https://github.com/GeekingDEVIL/fintech-payments-sandbox"
-SANDBOX_REF = "e29765818a258740a367feba20e1cdbd1b070f25"
+SANDBOX_REF = "cb6c0af7891bccb89b54e33a5543f5ff8625565b"
 PROVIDER_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_CHECKOUT = PROVIDER_DIR / ".sandbox"
 ADMIN_KEY = "admin-contract-key"
