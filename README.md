@@ -1,5 +1,7 @@
 # Contract testing with Pact: a dashboard, a payments API, and a vendor nobody controls
 
+> **Consumer-driven contracts on a real API: the dashboard says what it needs, the provider proves it, a broker decides whether either side may deploy.**
+
 [![CI](https://github.com/GeekingDEVIL/contract-testing-pact/actions/workflows/ci.yml/badge.svg)](https://github.com/GeekingDEVIL/contract-testing-pact/actions/workflows/ci.yml)
 [![Contract report](https://img.shields.io/badge/report-GitHub%20Pages-0f172a?logo=githubpages)](https://geekingdevil.github.io/contract-testing-pact/)
 [![Pact JS 17](https://img.shields.io/badge/Pact%20JS-17-6c3fb5)](consumer/)
@@ -7,6 +9,11 @@
 [![WireMock 3](https://img.shields.io/badge/WireMock-3.13-ff5722)](consumer/wiremock/)
 [![Pact Broker](https://img.shields.io/badge/Pact%20Broker-2.125-1F6FEB)](broker/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
+<p align="center">
+  <img src="docs/images/contract-report.png" alt="Contract testing report: 1 pact file, 10 interactions, 10 of 10 verified by the provider, 6 WireMock stubs, interaction table with verdicts" width="920">
+</p>
+<p align="center"><em>Contract report from a local run: 10/10 interactions verified by the real provider, every verdict with its latency</em></p>
 
 Consumer-driven contract testing, end to end, on a real API: a TypeScript merchant dashboard says what it
 needs from the [fintech-payments-sandbox](https://github.com/GeekingDEVIL/fintech-payments-sandbox) as a
@@ -17,6 +24,32 @@ the README says why the two tools are not interchangeable.
 
 Every pull request runs the whole loop, including the broker. The report of the last run is on
 [GitHub Pages](https://geekingdevil.github.io/contract-testing-pact/).
+
+## At a glance
+
+| | |
+| --- | --- |
+| **What** | Pact between a TypeScript merchant dashboard and the fintech-payments-sandbox, a Pact Broker with can-i-deploy in CI, WireMock for the FX vendor nobody controls |
+| **Key numbers** | 10 interactions in 1 pact, 17 consumer tests, 5 provider-state tests, 6 WireMock stubs, 3 consumer assumptions caught before they shipped |
+| **Stack** | Pact JS 17 · pact-python 4 · WireMock 3.13 · Pact Broker 2.125 · Docker Compose · GitHub Actions |
+| **What it proves** | Provider states that set up real data, verification against the running provider at a commit SHA, deployment gated on the broker's matrix |
+| **Run it** | `make consumer`, `make provider`, `make can-i-deploy` |
+
+## Contents
+
+- [Architecture](#architecture)
+- [What the contract covers](#what-the-contract-covers)
+- [What the contract caught while being written](#what-the-contract-caught-while-being-written)
+- [Pact for services you own, WireMock for services you do not](#pact-for-services-you-own-wiremock-for-services-you-do-not)
+- [How verification works](#how-verification-works)
+- [The broker and `can-i-deploy`](#the-broker-and-can-i-deploy)
+- [Running it](#running-it)
+- [Evidence from a local run](#evidence-from-a-local-run)
+- [Layout](#layout)
+- [Design decisions](#design-decisions)
+- [Runbook](#runbook)
+- [Author](#author)
+- [Part of the QA engineering portfolio](#part-of-the-qa-engineering-portfolio)
 
 ## Architecture
 
@@ -105,15 +138,15 @@ sequenceDiagram
   SH->>DB: clear contract merchant
 ```
 
-* The sandbox is started from its **pinned commit** on a free port with a **private SQLite file**, so the
+- The sandbox is started from its **pinned commit** on a free port with a **private SQLite file**, so the
   verification is hermetic and repeatable; `SANDBOX_REF` in the Makefile and the workflow is the only place
   that commit is named.
-* **State handlers use the provider's own model layer** (`app.models` from the sandbox checkout). A schema
+- **State handlers use the provider's own model layer** (`app.models` from the sandbox checkout). A schema
   change breaks them loudly instead of silently seeding stale shapes. The one exception is the replay state:
   an idempotency record is the outcome of a real request, so the handler makes the real request.
-* Setup and teardown both start from `clear()`, so a crashed interaction cannot leak data into the next one
+- Setup and teardown both start from `clear()`, so a crashed interaction cannot leak data into the next one
   and running setup twice is safe.
-* Each consumer run starts from an empty `pacts/` directory: pact-js merges into an existing file, and a
+- Each consumer run starts from an empty `pacts/` directory: pact-js merges into an existing file, and a
   renamed interaction would otherwise leave its old twin behind for the provider to fail on.
 
 ## The broker and `can-i-deploy`
@@ -197,25 +230,25 @@ scripts/render_report.py       the Pages report
 
 ## Design decisions
 
-* **The consumer owns the contract, the provider owns the proof.** The pact is written in the consumer's
+- **The consumer owns the contract, the provider owns the proof.** The pact is written in the consumer's
   tests from what the dashboard code actually sends and reads, and committed next to that code. The provider
   never edits it; it either passes or the two teams talk.
-* **Loose matchers on purpose.** Type and regex matchers for everything the consumer reads, exact values
+- **Loose matchers on purpose.** Type and regex matchers for everything the consumer reads, exact values
   only where the consumer branches on them (status codes, error `code`s, the `Idempotent-Replayed` header).
   Tight matchers turn a contract into a snapshot and make every harmless provider change a conversation.
-* **The error envelope is part of the contract.** A client that handles `insufficient_funds` by showing the
+- **The error envelope is part of the contract.** A client that handles `insufficient_funds` by showing the
   shortfall depends on `details.available_balance` and `details.required` existing. Three error interactions
   pin that, which is where most "the API changed and the UI broke" incidents actually come from.
-* **Verification runs against the real provider at a pinned commit**, not a stub of it, in a hermetic
+- **Verification runs against the real provider at a pinned commit**, not a stub of it, in a hermetic
   process the test starts and stops. Bumping `SANDBOX_REF` is the only way the provider under test moves.
-* **Real request for the replay state.** Faking an idempotency record would test the handler's idea of the
+- **Real request for the replay state.** Faking an idempotency record would test the handler's idea of the
   record format, not the provider's. Seeding through the API tests the thing that matters.
-* **Broker in CI, every run.** A broker that only exists in a diagram is a broker nobody has configured.
+- **Broker in CI, every run.** A broker that only exists in a diagram is a broker nobody has configured.
   Standing one up as a service costs 20 seconds and exercises publish, selectors, result publication and
   `can-i-deploy` exactly as a persistent one would.
-* **Pact for owned services, WireMock for vendors.** Different problems: one needs the other side to prove
+- **Pact for owned services, WireMock for vendors.** Different problems: one needs the other side to prove
   the expectation, the other needs deterministic rehearsal of failure modes the vendor will never schedule.
-* **Deterministic pact file, committed, checked in CI.** The file is the review artifact: a diff on
+- **Deterministic pact file, committed, checked in CI.** The file is the review artifact: a diff on
   `consumer/pacts` is a change to what the dashboard needs, and reviewers see it as such.
 
 ## Runbook
@@ -223,3 +256,39 @@ scripts/render_report.py       the Pages report
 See [`docs/runbook.md`](docs/runbook.md): adding an interaction, handling a failing verification on either
 side, the pending/WIP flow for a new consumer expectation, pointing at a persistent broker, and bumping the
 sandbox commit.
+
+## Author
+
+**Akash Jadon** · SDET / QA Automation Engineer · Greater Noida (Delhi NCR), India
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-akash--jadon-0A66C2?logo=linkedin&logoColor=white)](https://www.linkedin.com/in/akash-jadon-708aa3144)
+[![GitHub](https://img.shields.io/badge/GitHub-GeekingDEVIL-181717?logo=github&logoColor=white)](https://github.com/GeekingDEVIL)
+
+Four-plus years owning end-to-end quality for fintech and crypto payment platforms (a self-hosted stablecoin payments
+product, a crypto and NFT marketplace), five-plus in tech: UI, API, mobile and webhook automation with Playwright,
+Selenium, Appium and Rest Assured, the CI pipelines and reports around them, and lately LLM safety evaluation. This
+portfolio is how I work: every suite targets a real system, finds real defects, and ships with its pipeline and its report.
+
+## Part of the QA engineering portfolio
+
+Fifteen repositories, one system under test, one way of working. Each suite is built to find real defects and ships with its pipeline and its report.
+
+| Area | Repository | What it shows |
+| --- | --- | --- |
+| UI & BDD | [hrm-hybrid-test-framework](https://github.com/GeekingDEVIL/hrm-hybrid-test-framework) | Selenium 4 + Rest Assured + Cucumber/TestNG hybrid suite on OrangeHRM, Allure with history in CI |
+| UI & BDD | [hrm-playwright-bdd-framework](https://github.com/GeekingDEVIL/hrm-playwright-bdd-framework) | Playwright + TypeScript + Cucumber BDD suite: UI, API and hybrid flows, traces on failure |
+| UI & BDD | [mobile-appium-framework](https://github.com/GeekingDEVIL/mobile-appium-framework) | One screen model, two drivers: Android emulator, iOS simulator and device farms from one suite |
+| UI & BDD | [selenium-grid-k8s-pipeline](https://github.com/GeekingDEVIL/selenium-grid-k8s-pipeline) | Selenium Grid on Kubernetes, nodes from zero with KEDA, timing-balanced shards, merged Allure |
+| UI & BDD | [accessibility-visual-regression](https://github.com/GeekingDEVIL/accessibility-visual-regression) | axe + keyboard + ARIA + visual baselines, every check paired with a broken twin that must fail |
+| System under test | [fintech-payments-sandbox](https://github.com/GeekingDEVIL/fintech-payments-sandbox) | Payments backend built to be tested: ledger, idempotency keys, signed webhooks, fault injection |
+| API & integration | [payments-api-automation](https://github.com/GeekingDEVIL/payments-api-automation) | 143 pytest tests, in-process webhook receiver, contract checks against the live OpenAPI document |
+| API & integration | **contract-testing-pact** (this repo) | Consumer-driven contracts with Pact, a broker and can-i-deploy in CI, WireMock for the vendor |
+| API & integration | [webhook-testing-toolkit](https://github.com/GeekingDEVIL/webhook-testing-toolkit) | TypeScript library + CLI that tests both sides of a webhook: Stripe, GitHub and Standard Webhooks signatures |
+| API & integration | [api-security-testing](https://github.com/GeekingDEVIL/api-security-testing) | OWASP API Top 10 checks against a hardened target and a vulnerable twin, Schemathesis fuzzing |
+| Performance & data | [k6-performance-testing](https://github.com/GeekingDEVIL/k6-performance-testing) | Seven workload models, SLOs as thresholds, baseline regression gate, Grafana dashboard |
+| Performance & data | [database-testing-testcontainers](https://github.com/GeekingDEVIL/database-testing-testcontainers) | PostgreSQL ledger tests on three majors: migrations, constraints, races, query plans, reconciliation |
+| AI quality | [llm-eval-harness](https://github.com/GeekingDEVIL/llm-eval-harness) | 61-case safety and accuracy eval with a regression gate, run offline in CI with fake personas |
+| Process & tooling | [qa-engineering-playbook](https://github.com/GeekingDEVIL/qa-engineering-playbook) | Strategy, risk-based plan, traceability, bug reports and metrics, generated from one CSV source |
+| Process & tooling | [test-automation-toolkit](https://github.com/GeekingDEVIL/test-automation-toolkit) | The same test helpers in TypeScript and Python, held equal by a golden parity file |
+
+All repositories: <https://github.com/GeekingDEVIL?tab=repositories>
