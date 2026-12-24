@@ -51,8 +51,13 @@ case "$cmd" in
     cli pact-broker record-deployment --pacticipant "$pacticipant" --version "$version" --environment "$environment"
     ;;
   create-environment)
+    # Idempotent: a fresh broker already seeds "test" and "production", and creating a name twice is a 400.
     name="${1:?environment name}"
-    cli pact-broker create-environment --name "$name" --display-name "$name" --production
+    if cli pact-broker list-environments --output json | grep -Eq "\"name\" *: *\"$name\""; then
+      echo "environment '$name' already exists"
+    else
+      cli pact-broker create-environment --name "$name" --display-name "$name" --production
+    fi
     ;;
   describe-version)
     pacticipant="${1:?pacticipant}"; version="${2:?version}"

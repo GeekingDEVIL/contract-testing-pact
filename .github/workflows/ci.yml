@@ -178,7 +178,11 @@ jobs:
             echo "## Contract verification"
             provider/.venv/bin/python - <<'PY'
           import json, pathlib
-          r = json.loads(pathlib.Path("provider/reports/verification.json").read_text())
+          f = pathlib.Path("provider/reports/verification.json")
+          if not f.exists():
+              print("Verification did not run (an earlier step failed).")
+              raise SystemExit(0)
+          r = json.loads(f.read_text())
           print(f"Provider `{r['provider']}` at `{r['provider_ref'][:12]}` — **{'verified' if r['success'] else 'FAILED'}**, source `{r['source']}`\n")
           print("| Interaction | State | Result |\n|---|---|---|")
           for i in r["interactions"]:
