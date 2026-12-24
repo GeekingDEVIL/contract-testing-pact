@@ -148,11 +148,6 @@ jobs:
           echo "branch=${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
       - name: Create the production environment in the broker
         run: scripts/broker.sh create-environment production
-      - name: Probe the publish endpoint with curl (diagnostic)
-        run: |
-          curl -sS -D - -u "$PACT_BROKER_USERNAME:$PACT_BROKER_PASSWORD" -H 'Content-Type: application/json' \
-            -X POST "$PACT_BROKER_BASE_URL/contracts/publish" \
-            -d '{"pacticipantName":"probe","pacticipantVersionNumber":"1","branch":"main","contracts":[]}' | head -c 1500; echo
       - name: Publish the consumer's pact
         run: scripts/broker.sh publish "${{ steps.v.outputs.version }}" "${{ steps.v.outputs.branch }}"
 
@@ -175,7 +170,10 @@ jobs:
 
       - name: Broker container logs (diagnostic)
         if: always()
-        run: docker logs "$(docker ps -aq --filter ancestor=pactfoundation/pact-broker:3.3.1-pactbroker2.125.0 | head -1)" 2>&1 | tail -80
+        run: |
+          mkdir -p broker/output
+          docker logs "$(docker ps -aq --filter ancestor=pactfoundation/pact-broker:3.3.1-pactbroker2.125.0 | head -1)" > broker/output/pact-broker.log 2>&1
+          grep -aiE "puma|parse|malformed|bad request|contracts/publish| 400 " broker/output/pact-broker.log | tail -40
       - name: Render the report
         if: always()
         run: provider/.venv/bin/python scripts/render_report.py --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
