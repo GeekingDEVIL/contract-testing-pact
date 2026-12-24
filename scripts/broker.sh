@@ -36,7 +36,7 @@ cmd="${1:-}"; shift || usage
 case "$cmd" in
   publish)
     version="${1:?consumer version}"; branch="${2:?branch}"
-    cli pact-broker publish "$PACT_DIR" --consumer-app-version "$version" --branch "$branch" --tag-with-git-branch=false
+    cli pact-broker publish "$PACT_DIR" --consumer-app-version "$version" --branch "$branch" --verbose
     ;;
   can-i-deploy)
     pacticipant="${1:?pacticipant}"; version="${2:?version}"; environment="${3:?environment}"
