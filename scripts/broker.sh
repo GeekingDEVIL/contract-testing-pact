@@ -20,13 +20,20 @@ OUT_DIR="${BROKER_OUTPUT_DIR:-$ROOT/broker/output}"
 mkdir -p "$OUT_DIR"
 
 # The CLI container reaches a broker on the host through the host network; a broker URL on another host works too.
+# Only credentials that are actually set are passed in: an empty PACT_BROKER_TOKEN makes the client send
+# "Authorization: Bearer " with nothing after it, and the broker's basic-auth layer answers every write with an
+# empty 400 (reads still work when public read is on, which hides the problem until the first publish).
 cli() {
+  local -a auth=()
+  if [ -n "${PACT_BROKER_TOKEN:-}" ]; then
+    auth+=(-e "PACT_BROKER_TOKEN=$PACT_BROKER_TOKEN")
+  elif [ -n "${PACT_BROKER_USERNAME:-}" ]; then
+    auth+=(-e "PACT_BROKER_USERNAME=$PACT_BROKER_USERNAME" -e "PACT_BROKER_PASSWORD=${PACT_BROKER_PASSWORD:-}")
+  fi
   docker run --rm --network host \
     -v "$ROOT:/work" -w /work \
     -e PACT_BROKER_BASE_URL="$BROKER_URL" \
-    -e PACT_BROKER_USERNAME="${PACT_BROKER_USERNAME:-}" \
-    -e PACT_BROKER_PASSWORD="${PACT_BROKER_PASSWORD:-}" \
-    -e PACT_BROKER_TOKEN="${PACT_BROKER_TOKEN:-}" \
+    ${auth[@]+"${auth[@]}"} \
     "$IMAGE" "$@"
 }
 
@@ -36,7 +43,7 @@ cmd="${1:-}"; shift || usage
 case "$cmd" in
   publish)
     version="${1:?consumer version}"; branch="${2:?branch}"
-    cli pact-broker publish "$PACT_DIR" --consumer-app-version "$version" --branch "$branch" --verbose
+    cli pact-broker publish "$PACT_DIR" --consumer-app-version "$version" --branch "$branch"
     ;;
   can-i-deploy)
     pacticipant="${1:?pacticipant}"; version="${2:?version}"; environment="${3:?environment}"

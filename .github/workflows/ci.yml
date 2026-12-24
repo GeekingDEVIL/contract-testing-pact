@@ -109,7 +109,7 @@ jobs:
           PACT_BROKER_DATABASE_URL: postgres://pact:pact@postgres/pact_broker
           PACT_BROKER_PORT: "9292"
           PACT_BROKER_BASE_URL: http://localhost:9292
-          PACT_BROKER_LOG_LEVEL: DEBUG
+          PACT_BROKER_LOG_LEVEL: INFO
           PACT_BROKER_BASIC_AUTH_USERNAME: pact
           PACT_BROKER_BASIC_AUTH_PASSWORD: pact
           PACT_BROKER_ALLOW_PUBLIC_READ: "true"
@@ -168,12 +168,11 @@ jobs:
       - name: Record the consumer deployment
         run: scripts/broker.sh record-deployment merchant-dashboard "${{ steps.v.outputs.version }}" production
 
-      - name: Broker container logs (diagnostic)
+      - name: Keep the broker's log with the run's artifacts
         if: always()
         run: |
           mkdir -p broker/output
-          docker logs "$(docker ps -aq --filter ancestor=pactfoundation/pact-broker:3.3.1-pactbroker2.125.0 | head -1)" > broker/output/pact-broker.log 2>&1
-          grep -aiE "puma|parse|malformed|bad request|contracts/publish| 400 " broker/output/pact-broker.log | tail -40
+          docker logs "$(docker ps -aq --filter ancestor=pactfoundation/pact-broker:3.3.1-pactbroker2.125.0 | head -1)" > broker/output/pact-broker.log 2>&1 || true
       - name: Render the report
         if: always()
         run: provider/.venv/bin/python scripts/render_report.py --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
