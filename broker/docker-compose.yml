@@ -31,7 +31,8 @@ services:
       PACT_BROKER_ALLOW_PUBLIC_READ: "true"
       PACT_BROKER_PUBLIC_HEARTBEAT: "true"
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:9292/diagnostic/status/heartbeat"]
+      # ruby is always in the broker image; wget is not guaranteed
+      test: ["CMD", "ruby", "-rnet/http", "-e", "exit(Net::HTTP.get_response(URI('http://localhost:9292/diagnostic/status/heartbeat')).code == '200' ? 0 : 1)"]
       interval: 5s
       timeout: 3s
       retries: 30
