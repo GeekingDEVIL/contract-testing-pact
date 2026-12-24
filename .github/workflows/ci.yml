@@ -109,7 +109,7 @@ jobs:
           PACT_BROKER_DATABASE_URL: postgres://pact:pact@postgres/pact_broker
           PACT_BROKER_PORT: "9292"
           PACT_BROKER_BASE_URL: http://localhost:9292
-          PACT_BROKER_LOG_LEVEL: WARN
+          PACT_BROKER_LOG_LEVEL: DEBUG
           PACT_BROKER_BASIC_AUTH_USERNAME: pact
           PACT_BROKER_BASIC_AUTH_PASSWORD: pact
           PACT_BROKER_ALLOW_PUBLIC_READ: "true"
@@ -148,6 +148,11 @@ jobs:
           echo "branch=${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
       - name: Create the production environment in the broker
         run: scripts/broker.sh create-environment production
+      - name: Probe the publish endpoint with curl (diagnostic)
+        run: |
+          curl -sS -D - -u "$PACT_BROKER_USERNAME:$PACT_BROKER_PASSWORD" -H 'Content-Type: application/json' \
+            -X POST "$PACT_BROKER_BASE_URL/contracts/publish" \
+            -d '{"pacticipantName":"probe","pacticipantVersionNumber":"1","branch":"main","contracts":[]}' | head -c 1500; echo
       - name: Publish the consumer's pact
         run: scripts/broker.sh publish "${{ steps.v.outputs.version }}" "${{ steps.v.outputs.branch }}"
 
@@ -168,6 +173,9 @@ jobs:
       - name: Record the consumer deployment
         run: scripts/broker.sh record-deployment merchant-dashboard "${{ steps.v.outputs.version }}" production
 
+      - name: Broker container logs (diagnostic)
+        if: always()
+        run: docker logs "$(docker ps -aq --filter ancestor=pactfoundation/pact-broker:3.3.1-pactbroker2.125.0 | head -1)" 2>&1 | tail -80
       - name: Render the report
         if: always()
         run: provider/.venv/bin/python scripts/render_report.py --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
