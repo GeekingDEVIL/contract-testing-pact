@@ -53,7 +53,8 @@ case "$cmd" in
   create-environment)
     # Idempotent: a fresh broker already seeds "test" and "production", and creating a name twice is a 400.
     name="${1:?environment name}"
-    if cli pact-broker list-environments --output json | grep -Eq "\"name\" *: *\"$name\""; then
+    existing="$(cli pact-broker list-environments --output json)"
+    if grep -Eq "\"name\" *: *\"$name\"" <<<"$existing"; then
       echo "environment '$name' already exists"
     else
       cli pact-broker create-environment --name "$name" --display-name "$name" --production
